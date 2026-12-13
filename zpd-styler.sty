@@ -1,0 +1,244 @@
+\NeedsTeXFormat{LaTeX2e}[2021-06-01]
+\ProvidesPackage{zpd-styler}[2026/12/13 Latvian school research papers]
+
+\newif\ifzpd@check
+\DeclareOption{check}{\zpd@checktrue}
+\ProcessOptions\relax
+
+\ExplSyntaxOn
+\newcommand{\zpd@issue}[1]{
+  \ifzpd@check
+    \PackageError{zpd-styler}{#1}{Validation~failed~in~check~mode.}
+  \else
+    \PackageWarningNoLine{zpd-styler}{#1}
+  \fi
+}
+\ExplSyntaxOff
+
+\RequirePackage{iftex}
+\ifPDFTeX
+  \PackageError{zpd-styler}{XeLaTeX or LuaLaTeX required}{pdfLaTeX cannot load fontspec.}
+  \expandafter\endinput
+\fi
+\@ifclasswith{article}{12pt}{}{\zpd@issue{Expected article with the 12pt option}}
+\RequirePackage[a4paper,margin=25mm]{geometry}
+\RequirePackage{fontspec}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage[english,main=latvian]{babel}
+\RequirePackage{setspace,indentfirst,enumitem,titlesec}
+\RequirePackage{graphicx,booktabs,xurl}
+\RequirePackage[unicode,hidelinks]{hyperref}
+\urlstyle{same}
+
+\ExplSyntaxOn
+\IfFileExists{fonts/times.ttf}{
+  \setmainfont{times.ttf}[Path=fonts/,BoldFont=timesbd.ttf,
+    ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf,Ligatures=TeX]
+}{
+  \IfFontExistsTF{Times~New~Roman}
+    {\setmainfont{Times~New~Roman}[Ligatures=TeX]}
+    {\zpd@issue{Times~New~Roman~unavailable.~Using~TeX~Gyre~Termes}
+     \setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,
+       ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf,
+       Ligatures=TeX]}
+}
+
+\singlespacing
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{1.5em}
+\setlist[enumerate]{leftmargin=*,label=\arabic*.,nosep}
+
+\newif\ifzpd@body
+\newcommand{\ps@zpd}{
+  \ps@plain
+  \def\@oddfoot{\hfil\ifzpd@body\thepage\fi\hfil}
+  \let\@evenfoot\@oddfoot
+}
+\pagestyle{zpd}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\thesection\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\thesubsection\arabic{subsubsection}.}
+
+\newcommand{\zpdheadingfont}{\normalfont\bfseries\fontsize{14}{16.8}\selectfont\filcenter}
+\titleformat{\section}[block]{\zpdheadingfont}{\thesection}{.5em}{}
+\titleformat{\subsection}[block]{\zpdheadingfont}{\thesubsection}{.5em}{}
+\titleformat{\subsubsection}[block]{\zpdheadingfont}{\thesubsubsection}{.5em}{}
+\titlespacing{\section}{0pt}{1.4\baselineskip}{.65\baselineskip}
+\titlespacing{\subsection}{0pt}{1.1\baselineskip}{.5\baselineskip}
+\titlespacing{\subsubsection}{0pt}{.9\baselineskip}{.4\baselineskip}
+
+\renewcommand{\thefigure}{\arabic{figure}}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\fnum@figure}{\thefigure.\nobreakspace attēls}
+\renewcommand{\fnum@table}{\thetable.\nobreakspace tabula}
+\long\def\@makecaption#1#2{
+  \vskip.55\baselineskip
+  {\centering\textbf{#1.}\enspace #2\par}
+  \vskip.45\baselineskip
+}
+
+\keys_define:nn { zpd } {
+  school           .tl_gset:N = \g_zpd_school_tl,
+  title            .tl_gset:N = \g_zpd_title_tl,
+  title-en         .tl_gset:N = \g_zpd_title_en_tl,
+  field            .tl_gset:N = \g_zpd_field_tl,
+  authors          .tl_gset:N = \g_zpd_authors_tl,
+  supervisor       .tl_gset:N = \g_zpd_supervisor_tl,
+  consultant       .tl_gset:N = \g_zpd_consultant_tl,
+  author-label     .tl_gset:N = \g_zpd_author_label_tl,
+  supervisor-label .tl_gset:N = \g_zpd_supervisor_label_tl,
+  consultant-label .tl_gset:N = \g_zpd_consultant_label_tl,
+  city             .tl_gset:N = \g_zpd_city_tl,
+  year             .tl_gset:N = \g_zpd_year_tl
+}
+\keys_set:nn { zpd } {
+  supervisor-label = {Darba~vadītājs},
+  consultant-label = {Darba~konsultants},
+  year = {\the\year}
+}
+\NewDocumentCommand{\zpdsetup}{m}{\keys_set:nn {zpd} {#1}}
+
+\cs_new_protected:Npn \zpd_validate: {
+  \clist_map_inline:nn {school,title,field,authors,supervisor,city,year} {
+    \exp_args:Nv \tl_if_blank:nT {g_zpd_##1_tl} {\zpd@issue{Missing~field~'##1'}}
+  }
+  \tl_if_blank:VT \g_zpd_title_en_tl {\zpd@issue{Missing~field~'title-en'}}
+  \int_set:Nn \l_tmpa_int {\exp_args:NV \clist_count:n \g_zpd_authors_tl}
+  \int_compare:nNnT {\l_tmpa_int} > {2}
+    {\zpd@issue{Expected~one~or~two~authors}}
+  \tl_if_blank:VT \g_zpd_author_label_tl {
+    \int_compare:nNnTF {\l_tmpa_int} > {1}
+      {\tl_gset:Nn \g_zpd_author_label_tl {Darba~autori}}
+      {\tl_gset:Nn \g_zpd_author_label_tl {Darba~autors}}
+  }
+}
+\cs_new_protected:Npn \zpd_person:NN #1#2 {
+  \tl_if_blank:VF #2 {\textbf{\tl_use:N #1\c_colon_str}~\tl_use:N #2\par\smallskip}
+}
+\NewDocumentCommand{\zpdmaketitle}{}{
+  \zpd_validate:
+  \thispagestyle{empty}
+  \group_begin:
+  \centering
+  \tl_use:N \g_zpd_school_tl \par
+  \vspace*{\stretch{3}}
+  {\bfseries\fontsize{16}{19.2}\selectfont \tl_use:N \g_zpd_title_tl \par}
+  \bigskip
+  Zinātniskās~pētniecības~darbs\par
+  \tl_use:N \g_zpd_field_tl \par
+  \vspace*{\stretch{5}}
+  {\raggedleft
+    \zpd_person:NN \g_zpd_author_label_tl \g_zpd_authors_tl
+    \zpd_person:NN \g_zpd_supervisor_label_tl \g_zpd_supervisor_tl
+    \zpd_person:NN \g_zpd_consultant_label_tl \g_zpd_consultant_tl
+  }
+  \vspace*{\stretch{3}}
+  \tl_use:N \g_zpd_city_tl \enspace \tl_use:N \g_zpd_year_tl \par
+  \group_end:
+  \clearpage
+}
+\NewDocumentCommand{\zpd@abstractline}{m}{
+  \noindent \textbf{\tl_use:N \g_zpd_authors_tl.}~
+  \str_if_eq:nnTF {#1}{english}{\tl_use:N \g_zpd_title_en_tl}{\tl_use:N \g_zpd_title_tl}
+  \par\smallskip
+}
+\NewDocumentCommand{\zpdkeywords}{m}{
+  \zpd@haskeywordstrue
+  \int_compare:nNnT {\clist_count:n{#1}} > {5}
+    {\zpd@issue{More~than~five~keywords}}
+  \tl_if_blank:nT {#1}{\zpd@issue{Empty~keyword~list}}
+  \par\medskip\noindent
+  \iflanguage{english}{\textbf{Keywords:}}{\textbf{Atslēgvārdi:}}~#1\par
+}
+
+\seq_new:N \g_zpd_cited_seq
+\seq_new:N \g_zpd_sources_seq
+\NewDocumentCommand{\zpdref}{m m}{
+  \seq_if_in:NnF \g_zpd_cited_seq {#1}{\seq_gput_right:Nn \g_zpd_cited_seq {#1}}
+  \hyperref[zpd:src:#1]{(#2)}
+}
+\NewDocumentEnvironment{zpdsource}{m}{
+  \seq_if_in:NnT \g_zpd_sources_seq {#1}
+    {\zpd@issue{Duplicate~source~'#1'}}
+  \seq_gput_right:Nn \g_zpd_sources_seq {#1}
+  \par\raggedright\noindent\phantomsection\label{zpd:src:#1}\ignorespaces
+}{\par\medskip}
+\cs_new_protected:Npn \zpd_check_refs: {
+  \seq_map_inline:Nn \g_zpd_cited_seq {
+    \seq_if_in:NnF \g_zpd_sources_seq {##1}
+      {\zpd@issue{Missing~source~'##1'}}
+  }
+  \seq_map_inline:Nn \g_zpd_sources_seq {
+    \seq_if_in:NnF \g_zpd_cited_seq {##1}
+      {\zpd@issue{Uncited~source~'##1'}}
+  }
+}
+\AtEndDocument{\zpd_check_refs:}
+
+\newcommand{\zpd@heading}[2]{
+  \section*{\phantomsection#1}
+  \addcontentsline{toc}{section}{#2}
+}
+\NewDocumentCommand{\zpdsectiontitle}{m m}{\clearpage\zpd@heading{#1}{#2}}
+
+\newif\ifzpd@haskeywords
+\newbox\zpd@box
+\newcommand{\zpd@abstract}[3]{
+  \par\setbox\zpd@box=\vbox{
+    \selectlanguage{#1}
+    \zpd@heading{#2}{#2}\zpd@abstractline{#1}#3\par
+    \ifzpd@haskeywords\else\zpd@issue{Missing~keywords~in~#1~abstract}\fi
+  }
+  \ifdim\dimexpr\ht\zpd@box+\dp\zpd@box\relax>.5\textheight
+    \zpd@issue{#1~abstract~exceeds~half~a~page}
+  \fi
+  \unvbox\zpd@box
+}
+\NewDocumentEnvironment{zpdannotation}{+b}
+  {\clearpage\zpd@abstract{latvian}{Anotācija}{#1}}{}
+\NewDocumentEnvironment{zpdabstract}{+b}
+  {\zpd@abstract{english}{Abstract}{#1}}{}
+\newcommand{\zpdstarttoc}{\@starttoc{toc}}
+\NewDocumentCommand{\zpdtableofcontents}{}{
+  \clearpage
+  \selectlanguage{latvian}
+  \zpd@heading{Saturs}{Saturs}
+  \zpdstarttoc
+}
+
+\NewDocumentEnvironment{zpdintroduction}{}{
+  \clearpage
+  \global\zpd@bodytrue
+  \zpd@heading{Ievads}{Ievads}
+  \ignorespaces
+}{\par}
+\ExplSyntaxOff
+
+\NewDocumentEnvironment{zpdintrodata}{}{\par\medskip\ignorespaces}{\par}
+\NewDocumentCommand{\zpdgoal}{m}{\textbf{Pētījuma mērķis} ir #1\par\smallskip}
+\NewDocumentEnvironment{zpdtasks}{}{Pētījuma mērķa sasniegšanai izvirzīti šādi \textbf{uzdevumi}:\par
+  \begin{enumerate}}{\end{enumerate}\smallskip}
+\NewDocumentCommand{\zpdquestion}{m}{\textbf{Pētījuma jautājums:} #1\par\smallskip}
+\NewDocumentCommand{\zpdhypothesis}{m}{\textbf{Hipotēze:} #1\par\smallskip}
+\NewDocumentCommand{\zpdmethods}{m}{\textbf{Pētījuma metodes:} #1\par}
+
+\NewDocumentEnvironment{zpdsection}{m}{\section{#1}\ignorespaces}{\par}
+\NewDocumentEnvironment{zpdsubsection}{m}{\subsection{#1}\ignorespaces}{\par}
+\NewDocumentEnvironment{zpdsubsubsection}{m}{\subsubsection{#1}\ignorespaces}{\par}
+\NewDocumentEnvironment{zpdconclusions}{}{\zpd@heading{Secinājumi}{Secinājumi}\ignorespaces}{\par}
+\newcommand{\zpd@refname}{Izmantotās literatūras un informācijas avotu saraksts}
+\NewDocumentEnvironment{zpdreferences}{}{\zpd@heading{\zpd@refname}{\zpd@refname}\ignorespaces}{\par}
+
+\ExplSyntaxOn
+\newcounter{zpdappendix}
+\NewDocumentEnvironment{zpdappendix}{m}{
+  \clearpage
+  \refstepcounter{zpdappendix}
+  \def\zpd@appendixtitle{\thezpdappendix.\nobreakspace pielikums.~#1}
+  \zpd@heading{\zpd@appendixtitle}{\zpd@appendixtitle}
+  \ignorespaces
+}{\par}
+\ExplSyntaxOff
+\endinput

@@ -1,0 +1,71 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{zpd-styler}
+
+\zpdsetup{
+  school     = {Izglītības iestādes nosaukums},
+  title      = {Darba nosaukums},
+  title-en   = {Research title},
+  field      = {Zinātnes nozaru grupa},
+  authors    = {Vārds Uzvārds},
+  supervisor = {Vārds Uzvārds},
+  consultant = {},
+  city       = {Pilsēta},
+  year       = {\the\year}
+}
+
+\begin{document}
+
+\zpdmaketitle
+
+\begin{zpdannotation}
+  Anotācijas teksts.
+  \zpdkeywords{atslēgvārds, atslēgvārds}
+\end{zpdannotation}
+
+\begin{zpdabstract}
+  Abstract text.
+  \zpdkeywords{keyword, keyword}
+\end{zpdabstract}
+
+\zpdtableofcontents
+
+\begin{zpdintroduction}
+  Pētījuma problēma un aktualitāte.
+
+  \zpdgoal{\ldots}
+
+  \begin{zpdtasks}
+    \item \ldots
+    \item \ldots
+  \end{zpdtasks}
+
+  \zpdquestion{\ldots}
+  \zpdmethods{\ldots}
+\end{zpdintroduction}
+
+\section{Literatūras apskats}
+
+\ldots{} \zpdref{avots}{Uzvārds, 2020, 15}.
+
+\section{Pētījuma metodes}
+
+\ldots
+
+\section{Rezultāti un to analīze}
+
+\ldots
+
+\begin{zpdconclusions}
+  \begin{enumerate}
+    \item \ldots
+    \item \ldots
+  \end{enumerate}
+\end{zpdconclusions}
+
+\begin{zpdreferences}
+  \begin{zpdsource}{avots}
+    Uzvārds, V. (2020). \textit{Grāmatas nosaukums}. Rīga: Izdevniecība. 120~lpp.
+  \end{zpdsource}
+\end{zpdreferences}
+
+\end{document}
