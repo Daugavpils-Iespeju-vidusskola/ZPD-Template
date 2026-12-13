@@ -1,0 +1,13 @@
+/output/
+/build/
+/fonts/
+*.synctex.gz
+*.aux
+*.out
+*.xdv
+*.toc
+*.log
+*.fls
+*.fdb_latexmk
+/main.pdf
+.DS_Store
