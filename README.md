@@ -19,11 +19,9 @@ The final paper requires Times New Roman. If it's missing, the template logs a w
   title-en         = {Pavement Temperature in Sun and Shade},
   field            = {Dabaszinātnes},              % research field group
   authors          = {Anna Bērziņa, Kārlis Ozols}, % 1–2 names, comma-separated
-  % author-label   = {Darba autori},
   supervisor       = {Ilze Ozola},
-  supervisor-label = {Darba vadītāja},             % default Darba vadītājs
-  consultant       = {},                           % empty hides the line
-  % consultant-label = {Darba konsultants},
+  supervisor-label = {Darba vadītāja},             % label before the supervisor's name
+  consultant       = {Jānis Kalniņš},              % omit this line if there's no consultant
   city             = {Rīga},
   year             = {\the\year}
 }

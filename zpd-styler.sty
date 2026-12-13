@@ -91,31 +91,27 @@
   supervisor-label .tl_gset:N = \g_zpd_supervisor_label_tl,
   consultant-label .tl_gset:N = \g_zpd_consultant_label_tl,
   city             .tl_gset:N = \g_zpd_city_tl,
-  year             .tl_gset:N = \g_zpd_year_tl
-}
-\keys_set:nn { zpd } {
-  supervisor-label = {Darba~vadītājs},
-  consultant-label = {Darba~konsultants},
-  year = {\the\year}
+  year             .tl_gset:N = \g_zpd_year_tl,
+  year             .initial:n = {\the\year}
 }
 \NewDocumentCommand{\zpdsetup}{m}{\keys_set:nn {zpd} {#1}}
 
+\cs_new:Npn \zpd_author_count: {
+  \exp_args:NV \clist_count:n \g_zpd_authors_tl
+}
 \cs_new_protected:Npn \zpd_validate: {
   \clist_map_inline:nn {school,title,field,authors,supervisor,city,year} {
     \exp_args:Nv \tl_if_blank:nT {g_zpd_##1_tl} {\zpd@issue{Missing~field~'##1'}}
   }
   \tl_if_blank:VT \g_zpd_title_en_tl {\zpd@issue{Missing~field~'title-en'}}
-  \int_set:Nn \l_tmpa_int {\exp_args:NV \clist_count:n \g_zpd_authors_tl}
-  \int_compare:nNnT {\l_tmpa_int} > {2}
+  \int_compare:nNnT {\zpd_author_count:} > {2}
     {\zpd@issue{Expected~one~or~two~authors}}
-  \tl_if_blank:VT \g_zpd_author_label_tl {
-    \int_compare:nNnTF {\l_tmpa_int} > {1}
-      {\tl_gset:Nn \g_zpd_author_label_tl {Darba~autori}}
-      {\tl_gset:Nn \g_zpd_author_label_tl {Darba~autors}}
-  }
 }
-\cs_new_protected:Npn \zpd_person:NN #1#2 {
-  \tl_if_blank:VF #2 {\textbf{\tl_use:N #1\c_colon_str}~\tl_use:N #2\par\smallskip}
+\cs_new_protected:Npn \zpd_person:NNn #1#2#3 {
+  \tl_if_blank:VF #1 {
+    \textbf{\tl_if_blank:VTF #2 {#3}{\tl_use:N #2}\c_colon_str}~
+    \tl_use:N #1\par\smallskip
+  }
 }
 \NewDocumentCommand{\zpdmaketitle}{}{
   \zpd_validate:
@@ -130,9 +126,10 @@
   \tl_use:N \g_zpd_field_tl \par
   \vspace*{\stretch{5}}
   {\raggedleft
-    \zpd_person:NN \g_zpd_author_label_tl \g_zpd_authors_tl
-    \zpd_person:NN \g_zpd_supervisor_label_tl \g_zpd_supervisor_tl
-    \zpd_person:NN \g_zpd_consultant_label_tl \g_zpd_consultant_tl
+    \zpd_person:NNn \g_zpd_authors_tl \g_zpd_author_label_tl
+      {\int_compare:nNnTF {\zpd_author_count:} > {1} {Darba~autori}{Darba~autors}}
+    \zpd_person:NNn \g_zpd_supervisor_tl \g_zpd_supervisor_label_tl {Darba~vadītājs}
+    \zpd_person:NNn \g_zpd_consultant_tl \g_zpd_consultant_label_tl {Darba~konsultants}
   }
   \vspace*{\stretch{3}}
   \tl_use:N \g_zpd_city_tl \enspace \tl_use:N \g_zpd_year_tl \par

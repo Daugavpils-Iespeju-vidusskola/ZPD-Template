@@ -19,11 +19,9 @@ latexmk main.tex
   title-en         = {Pavement Temperature in Sun and Shade},
   field            = {Dabaszinātnes},              % группа наук
   authors          = {Anna Bērziņa, Kārlis Ozols}, % 1–2 автора через запятую
-  % author-label   = {Darba autori},
   supervisor       = {Ilze Ozola},
-  supervisor-label = {Darba vadītāja},             % по умолчанию Darba vadītājs
-  consultant       = {},                           % пусто — строка скрыта
-  % consultant-label = {Darba konsultants},
+  supervisor-label = {Darba vadītāja},             % подпись перед именем руководителя
+  consultant       = {Jānis Kalniņš},              % если консультанта нет, удалите эту строку
   city             = {Rīga},
   year             = {\the\year}
 }

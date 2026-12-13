@@ -19,11 +19,9 @@ Iesniedzamajam darbam vajadzīgs Times New Roman. Ja fonts nav pieejams, veidne 
   title-en         = {Pavement Temperature in Sun and Shade},
   field            = {Dabaszinātnes},              % zinātnes nozaru grupa
   authors          = {Anna Bērziņa, Kārlis Ozols}, % 1–2 autori, atdalīti ar komatu
-  % author-label   = {Darba autori},
   supervisor       = {Ilze Ozola},
-  supervisor-label = {Darba vadītāja},             % pēc noklusējuma Darba vadītājs
-  consultant       = {},                           % tukšs lauks paslēpj rindu
-  % consultant-label = {Darba konsultants},
+  supervisor-label = {Darba vadītāja},             % teksts pirms vadītājas vārda
+  consultant       = {Jānis Kalniņš},              % ja konsultanta nav, izlaid šo rindu
   city             = {Rīga},
   year             = {\the\year}
 }
